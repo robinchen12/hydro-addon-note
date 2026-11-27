@@ -1,0 +1,85 @@
+{% extends "layout/basic.html" %}
+{% block content %}
+{% include "note_style.html" %}
+<div class="nt">
+  <div class="nt-page">
+    <div class="nt-hero">
+      <div>
+        <div class="nt-hero__title">归档</div>
+        <div class="nt-hero__sub">
+          共 <b>{{ total }}</b> 篇{% if rangeText %} · 时间跨度 {{ rangeText }}{% endif %}
+          <span style="margin-left:6px;color:#b0b5be">🔒 只有你自己能看到</span>
+        </div>
+      </div>
+      <div class="nt-hero__actions">
+        <a class="nt-btn" href="{{ url('note_list') }}">全部笔记</a>
+        <a class="nt-btn nt-btn--primary" href="{{ url('note_new') }}">✍️ 写笔记</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="medium-9 columns">
+      {% if not groups.length %}
+        <div class="nt-empty">
+          <div class="nt-empty__icon">🗂️</div>
+          <div class="nt-empty__text">还没有笔记，归档里自然也是空的。</div>
+          <a class="nt-btn nt-btn--primary" href="{{ url('note_new') }}">写第一篇</a>
+        </div>
+      {% else %}
+        {% for g in groups %}
+        <div class="nt-arc">
+          <div class="nt-arc__title">
+            {{ g.label }}
+            <span class="nt-arc__count">共 {{ g.count }} 篇</span>
+            <a class="nt-arc__jump" href="{{ url('note_list') }}?from={{ g.from }}&to={{ g.to }}">只看这个月 →</a>
+          </div>
+          {% for n in g.list %}
+          <div class="nt-arc__item">
+            <span class="nt-arc__day">{{ n.dayText }} 日</span>
+            <a class="nt-arc__name" href="{{ url('note_detail', did=n._id) }}">{{ n.title }}</a>
+            <span class="nt-arc__count">{{ n.words }} 字</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <div class="medium-3 columns">
+      <div class="nt-widget">
+        <div class="nt-widget__title">统计</div>
+        <div class="nt-stats">
+          <div class="nt-stat"><b>{{ stat.count }}</b><span>笔记</span></div>
+          <div class="nt-stat"><b>{{ stat.catCount }}</b><span>分类</span></div>
+          <div class="nt-stat"><b>{{ groups.length }}</b><span>月份</span></div>
+          <div class="nt-stat"><b>{{ stat.pinned }}</b><span>置顶</span></div>
+        </div>
+      </div>
+
+      <div class="nt-widget">
+        <div class="nt-widget__title">跳到某个月</div>
+        {% if groups.length %}
+        <div class="nt-lines">
+          {% for g in groups %}
+          <a class="nt-line" href="{{ url('note_list') }}?from={{ g.from }}&to={{ g.to }}">
+            <span class="nt-line__name">{{ g.label }}</span><span class="nt-line__num">{{ g.count }}</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div style="font-size:12.5px;color:#8a8f98">暂无</div>
+        {% endif %}
+      </div>
+
+      <div class="nt-widget">
+        <div class="nt-widget__title">入口</div>
+        <div class="nt-lines">
+          <a class="nt-line" href="{{ url('note_list') }}"><span class="nt-line__name">全部笔记</span></a>
+          <a class="nt-line" href="{{ url('note_new') }}"><span class="nt-line__name">写新笔记</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "layout/basic.html" %}
+{% block content %}
+{% include "note_style.html" %}
+<div class="nt">
+  <div class="row">
+    <div class="medium-9 columns">
+      <div class="nt-cond">
+        <a class="nt-chip nt-chip--clear" href="{{ url('note_list') }}">← 全部笔记</a>
+        <span class="nt-chip" style="background:#f1f2f5;border-color:#e4e6ec;color:#7b8290">🔒 仅自己可见</span>
+      </div>
+
+      <article class="nt-article">
+        <div class="nt-article__head">
+          <h1 class="nt-article__title">{{ note.title }}</h1>
+          <div class="nt-article__meta">
+            {% if catLink %}<a class="nt-cat" href="{{ catLink.url }}">{{ catLink.name }}</a>{% endif %}
+            {% if note.pinned %}<span class="nt-badge nt-badge--pin">置顶</span>{% endif %}
+            {% if rel %}<span class="nt-badge nt-badge--rel">{{ rel }}</span>{% endif %}
+            <span>创建于 {{ createdText }}</span>
+            <span>修改于 {{ updatedText }}</span>
+            <span>{{ words }} 字</span>
+          </div>
+        </div>
+
+        <div class="nt-article__body">
+          <div class="typo richmedia topic__content" data-emoji-enabled>{{ note.content|markdown|safe }}</div>
+        </div>
+
+        <div class="nt-article__foot">
+          <div class="nt-article__tags"></div>
+          <a class="nt-btn" href="{{ url('note_export_one', did=note._id) }}">导出 .md</a>
+          <a class="nt-btn" href="{{ url('note_edit', did=note._id) }}">编辑</a>
+          <form method="post" action="{{ url('note_edit', did=note._id) }}" style="display:inline"
+                onsubmit="return confirm('删除后不可恢复，确定删除这条笔记吗？')">
+            <button name="operation" value="delete" type="submit" class="nt-btn"
+                    style="color:#d9482c;border-color:#ffd6cd">删除</button>
+          </form>
+        </div>
+      </article>
+
+      {% if older or newer %}
+      <div class="nt-nav">
+        <div class="nt-nav__item">
+          <div class="nt-nav__label">← 更早的笔记</div>
+          {% if older %}
+          <a class="nt-nav__title" href="{{ url('note_detail', did=older._id) }}">{{ older.title }}</a>
+          {% else %}
+          <div class="nt-nav__title" style="color:#b6bcc6">已经是最早的了</div>
+          {% endif %}
+        </div>
+        <div class="nt-nav__item nt-nav--right">
+          <div class="nt-nav__label">更晚的笔记 →</div>
+          {% if newer %}
+          <a class="nt-nav__title" href="{{ url('note_detail', did=newer._id) }}">{{ newer.title }}</a>
+          {% else %}
+          <div class="nt-nav__title" style="color:#b6bcc6">已经是最新的了</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="medium-3 columns">
+      <div class="nt-widget">
+        <div class="nt-widget__title">这条笔记</div>
+        <div class="nt-lines">
+          <div class="nt-line"><span class="nt-line__name">字数</span><span class="nt-line__num">{{ words }}</span></div>
+          <div class="nt-line"><span class="nt-line__name">创建</span><span class="nt-line__num">{{ createdText }}</span></div>
+          <div class="nt-line"><span class="nt-line__name">修改</span><span class="nt-line__num">{{ updatedText }}</span></div>
+          <div class="nt-line"><span class="nt-line__name">分类</span><span class="nt-line__num">{{ note.category or '未分类' }}</span></div>
+        </div>
+      </div>
+
+      {% if sameCat.length %}
+      <div class="nt-widget">
+        <div class="nt-widget__title">同分类的笔记<a href="{{ catLink.url if catLink else url('note_list') }}">只看这些</a></div>
+        <div class="nt-lines">
+          {% for n in sameCat %}
+          <a class="nt-line" href="{{ url('note_detail', did=n._id) }}">
+            <span class="nt-line__name">{{ n.title }}</span><span class="nt-line__num">{{ n.dateText }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="nt-widget">
+        <div class="nt-widget__title">入口</div>
+        <div class="nt-lines">
+          <a class="nt-line" href="{{ url('note_list') }}"><span class="nt-line__name">全部笔记</span></a>
+          <a class="nt-line" href="{{ url('note_archive') }}"><span class="nt-line__name">按月归档</span></a>
+          <a class="nt-line" href="{{ url('note_new') }}"><span class="nt-line__name">写新笔记</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% import "components/form.html" as form with context %}
+{% extends "layout/basic.html" %}
+{% block content %}
+{% include "note_style.html" %}
+<div class="nt">
+  <div class="nt-page">
+    <div class="nt-hero">
+      <div>
+        <div class="nt-hero__title">{{ '编辑笔记' if not isNew else '写笔记' }}</div>
+        <div class="nt-hero__sub">
+          {% if not isNew %}创建于 {{ datetimeSpan(note.createAt)|safe }}{% else %}支持 Markdown；写下的内容只有你自己能看到{% endif %}
+        </div>
+      </div>
+      <div class="nt-hero__actions">
+        {% if not isNew %}<a class="nt-btn" href="{{ url('note_export_one', did=note._id) }}">导出 .md</a>{% endif %}
+        <a class="nt-btn" href="{{ url('note_list') }}">我的笔记</a>
+        {% if not isNew %}<a class="nt-btn" href="{{ url('note_detail', did=note._id) }}">查看</a>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <form method="post">
+    <div class="row">
+      <div class="medium-9 columns">
+
+        {% if isNew %}
+        <div class="nt-widget">
+          <div class="nt-widget__title">从模板开始<span style="font-size:12px;font-weight:400;color:#8a8f98">选一个会把骨架填好，也可以直接跳过</span></div>
+          <div class="nt-tpls">
+            {% for t in templates %}
+            <a class="nt-tpl{% if tplKey == t.key %} is-on{% endif %}" href="{{ url('note_new') }}?tpl={{ t.key }}">
+              <div class="nt-tpl__name">{{ t.icon }} {{ t.name }}</div>
+              <div class="nt-tpl__desc">{{ t.desc }}</div>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="nt-widget">
+          <label class="nt-field">
+            标题 <span style="color:#d9482c">*</span>
+            <input type="text" name="title" placeholder="这节课讲了什么？"
+                   value="{{ d.title }}" autofocus required>
+          </label>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">
+            <label class="nt-field">
+              分类
+              <input type="text" name="category" list="nt-cats" value="{{ d.category }}"
+                     placeholder="例如：数学 / Python / 错题">
+              <datalist id="nt-cats">
+                {% for c in categories %}<option value="{{ c.name }}"></option>{% endfor %}
+              </datalist>
+            </label>
+            <div style="display:flex;align-items:flex-end;padding-bottom:10px">
+              <label style="font-size:13px;color:#454b57">
+                <input type="checkbox" name="pinned"{% if d.pinned %} checked{% endif %}>
+                置顶到笔记列表最前面
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="nt-widget">
+          {{ form.form_textarea({
+              columns: 12,
+              label: '内容',
+              name: 'content',
+              value: d.content,
+              hotkeys: 'ctrl+enter:submit',
+              markdown: true,
+              required: true,
+              extra_style: 'height: 480px',
+              extra_textarea_class: 'auto-resize'
+          }) }}
+        </div>
+
+        <div class="nt-widget">
+          <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+            <button name="operation" value="{{ 'update' if not isNew else 'create' }}" data-default-submit
+                    type="submit" class="nt-btn nt-btn--primary">
+              {{ '保存' if not isNew else '保存笔记' }} (Ctrl+Enter)
+            </button>
+            <a class="nt-btn" href="{{ url('note_list') }}">取消</a>
+            {% if not isNew %}
+            <button name="operation" value="delete" type="submit" class="nt-btn"
+                    style="margin-left:auto;color:#d9482c;border-color:#ffd6cd"
+                    onclick="return confirm('删除后不可恢复，确定删除这条笔记吗？')">删除</button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="medium-3 columns">
+        {% include 'components/md_hint.html' %}
+        <div class="nt-widget">
+          <div class="nt-widget__title">小提示</div>
+          <div class="nt-hint">
+            <ul>
+              <li>分类可以随手写，之后能在列表和归档里按分类翻。</li>
+              <li>重点内容勾上「置顶」，会一直在列表最上面。</li>
+              <li>想找旧笔记：列表页的「按时间找」能挑日期范围，也能一键看今天 / 近 7 天 / 本月。</li>
+              <li>写不动就挑个模板：新建页最上面有「课堂笔记 / 错题整理 / 知识点整理」等骨架。</li>
+              <li>列表页右上角「导出」能把笔记打包成 zip（每个分类一个文件夹，里面一篇一个 .md）。</li>
+              <li>所有笔记只有你自己能看到，别人（包括管理员）在页面上都看不到。</li>
+            </ul>
+          </div>
+        </div>
+        {% if categories.length %}
+        <div class="nt-widget">
+          <div class="nt-widget__title">已有的分类</div>
+          <div class="nt-lines">
+            {% for c in categories %}
+            <div class="nt-line"><span class="nt-line__name">{{ c.name }}</span><span class="nt-line__num">{{ c.count }}</span></div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

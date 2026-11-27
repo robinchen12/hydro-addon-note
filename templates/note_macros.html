@@ -1,0 +1,68 @@
+{% macro item(n) %}
+<div class="nt-item{% if n.pinned %} is-pinned{% endif %}">
+  <div class="nt-item__main">
+    <a class="nt-item__title" href="{{ url('note_detail', did=n._id) }}">{{ n.title }}</a>
+    {% if n.summaryText %}<div class="nt-item__sum">{{ n.summaryText }}</div>{% endif %}
+    <div class="nt-item__meta">
+      {% if n.pinned %}<span class="nt-badge nt-badge--pin">置顶</span>{% endif %}
+      {% if n.catLink %}<a class="nt-cat" href="{{ n.catLink.url }}">{{ n.catLink.name }}</a>{% endif %}
+      {% if n.rel %}<span class="nt-badge nt-badge--rel">{{ n.rel }}</span>{% endif %}
+      <span>{{ n.words }} 字</span>
+    </div>
+  </div>
+  <div class="nt-item__right">
+    <div class="nt-item__day">{{ n.dateText }}</div>
+    <div class="nt-item__act">
+      <a href="{{ url('note_edit', did=n._id) }}">编辑</a>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro sidebar(categories, presets, stat, weekNew, activeCategory) %}
+<div class="nt-widget">
+  <div class="nt-widget__title">分类</div>
+  {% if categories.length %}
+  <div class="nt-lines">
+    {% for c in categories %}
+    <a class="nt-line{% if activeCategory == c.name %} is-on{% endif %}" href="{{ c.url }}">
+      <span class="nt-line__name">{{ c.name }}</span><span class="nt-line__num">{{ c.count }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="font-size:12.5px;color:#8a8f98">还没有分类。写笔记时填一个，比如「数学」「Python」。</div>
+  {% endif %}
+</div>
+
+<div class="nt-widget">
+  <div class="nt-widget__title">按时间找</div>
+  <div class="nt-lines">
+    {% for p in presets %}
+    <a class="nt-line{% if p.active %} is-on{% endif %}" href="{{ p.url }}">
+      <span class="nt-line__name">{{ p.label }}</span><span class="nt-line__num">{{ p.from }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="nt-widget">
+  <div class="nt-widget__title">统计</div>
+  <div class="nt-stats">
+    <div class="nt-stat"><b>{{ stat.count }}</b><span>笔记</span></div>
+    <div class="nt-stat"><b>{{ stat.catCount }}</b><span>分类</span></div>
+    <div class="nt-stat"><b>{{ stat.pinned }}</b><span>置顶</span></div>
+    <div class="nt-stat"><b>{{ weekNew }}</b><span>本周新增</span></div>
+  </div>
+</div>
+
+<div class="nt-widget">
+  <div class="nt-widget__title">入口</div>
+  <div class="nt-lines">
+    <a class="nt-line" href="{{ url('note_list') }}"><span class="nt-line__name">全部笔记</span></a>
+    <a class="nt-line" href="{{ url('note_archive') }}"><span class="nt-line__name">按月归档</span></a>
+    <a class="nt-line" href="{{ url('note_new') }}"><span class="nt-line__name">写新笔记</span></a>
+    <a class="nt-line" href="{{ url('note_export') }}"><span class="nt-line__name">导出全部（zip）</span></a>
+  </div>
+</div>
+{% endmacro %}

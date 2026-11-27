@@ -1,0 +1,9 @@
+{
+    "name": "note",
+    "version": "0.1.3",
+    "description": "课堂笔记：仅创建者可见的私人笔记，支持分类、按时间（起止日期 / 今天 / 近七天 / 本月…）查找、按月归档、置顶、内置笔记模板，可导出单篇 .md 或按分类打包 zip",
+    "main": "index.ts",
+    "author": "Lingma",
+    "license": "AGPL-3.0",
+    "keywords": ["hydrooj", "addon", "note", "classroom"]
+}
