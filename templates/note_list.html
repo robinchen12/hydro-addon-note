@@ -1,0 +1,108 @@
+{% import "components/paginator.html" as paginator with context %}
+{% import "note_macros.html" as nt with context %}
+{% extends "layout/basic.html" %}
+{% block content %}
+{% include "note_style.html" %}
+<div class="nt">
+  <div class="nt-page">
+    <div class="nt-hero">
+      <div>
+        <div class="nt-hero__title">我的笔记</div>
+        <div class="nt-hero__sub">
+          {% if hasFilter %}
+          当前条件下 <b>{{ matched }}</b> 篇 / 共 <b>{{ stat.count }}</b> 篇 · <b>{{ stat.catCount }}</b> 个分类
+          {% else %}
+          共 <b>{{ stat.count }}</b> 篇 · <b>{{ stat.catCount }}</b> 个分类 · 本周新增 <b>{{ weekNew }}</b> 篇
+          {% endif %}
+          <span style="margin-left:6px;color:#b0b5be">🔒 只有你自己能看到</span>
+        </div>
+      </div>
+      <div class="nt-hero__actions">
+        <a class="nt-btn" href="{{ url('note_archive') }}">归档</a>
+        {% if matched %}<a class="nt-btn" href="{{ exportUrl }}">⬇ {{ exportLabel }}</a>{% endif %}
+        <a class="nt-btn nt-btn--primary" href="{{ url('note_new') }}">✍️ 写笔记</a>
+      </div>
+    </div>
+
+    <div class="nt-toolbar">
+      <form method="get" action="{{ url('note_list') }}">
+        <div class="nt-row1">
+          <div class="nt-search">
+            <input name="q" value="{{ q }}" placeholder="搜索笔记…">
+            <button type="submit">搜索</button>
+          </div>
+          <select class="nt-cat-picker" name="category" onchange="this.form.submit()">
+            <option value="">全部分类</option>
+            {% for c in categories %}
+            <option value="{{ c.name }}"{% if category == c.name %} selected{% endif %}>{{ c.name }}（{{ c.count }}）</option>
+            {% endfor %}
+          </select>
+          <select class="nt-cat-picker" name="sort" onchange="this.form.submit()">
+            {% for o in sortOptions %}
+            <option value="{{ o.key }}"{% if o.active %} selected{% endif %}>按{{ o.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="nt-when">
+          <span class="nt-when__label">按时间找：</span>
+          <div class="nt-when__dates">
+            <input type="date" name="from" value="{{ from }}">
+            <span>至</span>
+            <input type="date" name="to" value="{{ to }}">
+            <select class="nt-cat-picker" name="by" style="height:32px">
+              <option value="updated"{% if by != 'created' %} selected{% endif %}>按修改时间</option>
+              <option value="created"{% if by == 'created' %} selected{% endif %}>按创建时间</option>
+            </select>
+            <button type="submit">查找</button>
+          </div>
+          <div class="nt-chips">
+            {% for p in presets %}
+            <a class="nt-chip{% if p.active %} is-on{% endif %}" href="{{ p.url }}">{{ p.label }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      </form>
+    </div>
+
+    {% if err %}<div class="nt-note">⚠️ {{ err }}</div>{% endif %}
+
+    {% if hasFilter %}
+    <div class="nt-cond">
+      <span>当前条件：</span>
+      {% if q %}<span class="nt-chip">关键词 {{ q }}</span>{% endif %}
+      {% if category %}<span class="nt-chip">分类 {{ category }}</span>{% endif %}
+      {% if from or to %}<span class="nt-chip">{{ from or '最早' }} ~ {{ to or '今天' }}（{{ '创建时间' if by == 'created' else '修改时间' }}）</span>{% endif %}
+      <a class="nt-chip nt-chip--clear" href="{{ url('note_list') }}">清除条件 ×</a>
+    </div>
+    {% endif %}
+
+    <div class="row">
+      <div class="medium-9 columns">
+        {% if not list.length %}
+          <div class="nt-empty">
+            <div class="nt-empty__icon">📒</div>
+            <div class="nt-empty__text">
+              {% if hasFilter %}这段时间 / 这个条件下没有笔记，换个范围试试？{% else %}还没有笔记。上课记的要点、错题、代码片段，都可以放这儿。{% endif %}
+            </div>
+            {% if hasFilter %}
+            <a class="nt-btn" href="{{ url('note_list') }}">看看全部笔记</a>
+            {% else %}
+            <a class="nt-btn nt-btn--primary" href="{{ url('note_new') }}">写第一篇笔记</a>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="nt-card">
+            {% for n in list %}{{ nt.item(n) }}{% endfor %}
+          </div>
+          {% if dpcount %}{{ paginator.render(page, dpcount, qs) }}{% endif %}
+        {% endif %}
+      </div>
+
+      <div class="medium-3 columns">
+        {{ nt.sidebar(categories, presets, stat, weekNew, category) }}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
